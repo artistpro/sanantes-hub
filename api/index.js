@@ -649,7 +649,7 @@ async function ensureWikiSchema(){
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
   try{
-    const u=new URL(req.url,'http://localhost');const path=u.searchParams.get('route')||u.pathname.replace(/^\/api\/?/,'');const method=req.method;
+    const u=new URL(req.url,'http://localhost');const path=u.searchParams.get('route')||u.pathname.replace(/^\/(api\/)?/,'');const method=req.method;
     if(!['GET','POST','DELETE','HEAD'].includes(method))fail('Método no permitido',405);
     if(method!=='GET' && method!=='HEAD' && req.headers.origin!==origin())fail('Origen de solicitud no permitido',403);
     if(path==='health')return send(res,{ok:true});
@@ -867,6 +867,17 @@ ${videoItems}
           } else if(inTable){
             html += '</tbody></table></div>';
             inTable = false;
+          }
+          if(trimmed.startsWith('![') && trimmed.endsWith(')')){
+            if(inList){ html+='</ul>'; inList=false; }
+            if(inBlockquote){ html+='</blockquote>'; inBlockquote=false; }
+            const m = trimmed.match(/^!\[([^\]]*)\]\(((?:https?:\/\/|\/|data:image\/)[^\s<)]+)\)$/);
+            if(m){
+              const alt = escHtml(m[1]);
+              const rawUrl = m[2].replace(/&amp;/g, '&');
+              html += `<figure class="article-image" style="margin:28px 0;text-align:center;"><img src="${rawUrl}" alt="${alt}" loading="lazy" style="max-width:100%;height:auto;border-radius:10px;box-shadow:0 4px 16px rgba(18,61,57,0.08);">${alt ? `<figcaption style="font-size:0.84rem;color:#55726a;margin-top:8px;font-style:italic;">${alt}</figcaption>` : ''}</figure>`;
+              continue;
+            }
           }
           if(trimmed.startsWith('### ')){
             if(inList){ html+='</ul>'; inList=false; }

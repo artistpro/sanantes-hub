@@ -146,7 +146,7 @@ function markdown(raw){
     .replace(/`([^`]+)`/g,'<code style="background:#eef3f0;padding:2px 6px;border-radius:4px;font-size:0.88em;color:#183d35;">$1</code>')
     .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
     .replace(/\*([^\*]+)\*/g,'<em>$1</em>')
-    .replace(/!\[([^\]]*)\]\(((?:https:\/\/|data:image\/)[^\s<)]+)\)/g,(_,alt,url)=>`<figure class="article-image"><img src="${url}" alt="${alt}" loading="lazy">${alt?`<figcaption>${alt}</figcaption>`:''}</figure>`)
+    .replace(/!\[([^\]]*)\]\(((?:https?:\/\/|\/|data:image\/)[^\s<)]+)\)/g,(_,alt,url)=>`<figure class="article-image"><img src="${url}" alt="${alt}" loading="lazy">${alt?`<figcaption>${alt}</figcaption>`:''}</figure>`)
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s<)]+)\)/g,(_,label,url)=>{
       const rawUrl=url.replace(/&amp;/g,'&');
       return `<a href="${rawUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
