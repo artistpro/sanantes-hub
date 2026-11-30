@@ -129,7 +129,7 @@ test('Vistas previas de redes sociales (/v/:id y /b/:slug) con OpenGraph y redir
   assert.ok(!vHtml.includes('<meta http-equiv="refresh"'),'Never redirect crawlers via refresh header');
   assert.ok(vHtml.includes('#video/'+vid.id));
   assert.ok(vHtml.includes('ref=test-ref'));
-  assert.ok(vHtml.includes('location.replace'));
+  assert.ok(!vHtml.includes('location.replace'),'Video preview must keep /v/:id URL and canonical without JS redirect');
 
   // Blog preview endpoint
   const bRes=await fetch(base+'/api/b/'+post.slug);

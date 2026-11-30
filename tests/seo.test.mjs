@@ -420,3 +420,23 @@ test('SEO Técnico Sprint 9: Cache-Control ágil en sitemap, HSTS preload y tipo
   assert.ok(indexHtml.includes('/styles.css?v=') && indexHtml.includes('/app.js?v='), 'index.html debe versionar styles.css y app.js para evitar caché vieja');
 });
 
+test('SEO Técnico Sprint 10: /b/criterio-editorial en sitemap y /v/:id sin redirección JS location.replace', async () => {
+  const smXml = await (await fetch(`${base}/api/sitemap.xml`)).text();
+  assert.ok(smXml.includes('/b/criterio-editorial</loc>'), 'Sitemap debe incluir la página pilar /b/criterio-editorial');
+
+  const pub = await (await fetch(`${base}/api/public`)).json();
+  const sample = pub.videos?.[0];
+  assert.ok(sample, 'Debe haber al menos un video publicado para validar /v/:id');
+  const vRes = await fetch(`${base}/api/v/${sample.id}`);
+  assert.equal(vRes.status, 200);
+  const vHtml = await vRes.text();
+  assert.ok(!vHtml.includes('location.replace('), 'La ficha /v/:id no debe redirigir con location.replace al abrirla');
+  assert.ok(vHtml.includes(`/v/${sample.id}`), 'La ficha /v/:id debe conservar su propia URL canónica');
+
+  const tqRes = await fetch(`${base}/api/wiki/aceite-semilla-negra-timoquinona`);
+  assert.equal(tqRes.status, 200);
+  const tqHtml = await tqRes.text();
+  assert.ok(tqHtml.includes('¿Qué es la timoquinona y para qué sirve?'), 'Ficha de timoquinona debe responder intención directa de búsqueda');
+  assert.ok(tqHtml.includes('Interacciones y precauciones con medicamentos'), 'Ficha debe incluir sección clara de interacciones');
+});
+
