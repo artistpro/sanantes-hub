@@ -2039,7 +2039,10 @@ Cada uno de los análisis, episodios y contenidos publicados en Sanantes se basa
       const rawVideos=(await query("SELECT videos.*,sources.name source_name,sources.own FROM videos LEFT JOIN sources ON sources.id=videos.source_id WHERE videos.status='published' AND videos.kind IN ('video','live') ORDER BY featured DESC,published_at DESC LIMIT 300")).filter(v=>!exclusionReason(v));
       const videos=rawVideos.map(v=>{
         const shortDesc=v.description && v.description.length>240 ? v.description.slice(0,240)+'…' : (v.description||'');
-        const thumb=v.thumbnail&&v.thumbnail.startsWith('data:')?`/v/${v.id}/thumb.jpg`:v.thumbnail;
+        let thumb=v.thumbnail&&v.thumbnail.startsWith('data:')?`/v/${v.id}/thumb.jpg`:v.thumbnail;
+        if(v.platform==='youtube'&&v.external_id&&(!thumb||thumb.includes('i9.ytimg.com')||thumb.includes('sqp='))){
+          thumb=`https://i.ytimg.com/vi/${v.external_id}/hqdefault.jpg`;
+        }
         return {...v,thumbnail:thumb,description:shortDesc,duration:resolveVideoDuration(v)||v.duration};
       });
       const rawPosts=await query("SELECT id,slug,title,category,excerpt,download_url,download_title,status,updated_at,image FROM posts WHERE status='published' ORDER BY updated_at DESC");
